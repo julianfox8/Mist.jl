@@ -14,7 +14,7 @@ Mist.jl is high-performance Navier-Stokes solver written in Julia as a test bed 
 ```julia
 using Pkg
 Pkg.activate(".")       # optional, if you want a project environment
-Pkg.add(url="https://github.com/julianfox8/NS_Multiphase.jl")
+Pkg.add(url="https://github.com/julianfox8/Mist.jl")
 ```
 
 !!! need to make Mist.jl a registered package
