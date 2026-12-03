@@ -22,4 +22,4 @@ makedocs(; sitename = "Mist.jl",
 
 ) 
 
-deploydocs(; repo ="https://github.com/julianfox8/NS_Multiphase", push_preview = false)
+deploydocs(; repo ="https://github.com/julianfox8/Mist", push_preview = false)

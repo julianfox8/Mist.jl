@@ -1,4 +1,4 @@
-name = "NavierStokes_Parallel"
+name = "Mist"
 uuid = "58fb019b-dfe5-4e9a-9999-96f48d80e751"
 version = "0.2.0"
 authors = ["Mark Owkes, Julian Fox"]
