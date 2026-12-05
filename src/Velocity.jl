@@ -88,11 +88,14 @@ end
 
 # Divergence in a computational cell ∇⋅u 
 # - Main divergence operator used throughout code
-function divg_cell(i,j,k,uf,vf,wf,band,dt,verts,tets,param,mesh;pmesh=nothing)
+function divg_cell(i,j,k,uf,vf,wf,band,dt,verts,tets,param,mesh;pmesh=nothing,set_disc = nothing)
     @unpack dx,dy,dz,x,y,z = mesh
     @unpack pressure_scheme,nband,cb_corrections = param
-
-    if pressure_scheme == "semi-lagrangian" && abs(band[i,j,k]) <= nband
+    if !isnothing(set_disc)
+        pressure_scheme = set_disc
+    end
+    
+    if pressure_scheme == "semi-lagrangian" && abs(band[i,j,k]) <= nband 
         # Calculate divergence with semi-Lagrangian
         tetsign = cell2tets!(verts,tets,i,j,k,param,mesh;project_verts=true,uf=uf,vf=vf,wf=wf,dt=dt,pmesh=pmesh)
         #! add checkerboard correction tets
