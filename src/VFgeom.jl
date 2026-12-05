@@ -734,12 +734,16 @@ function add_face_cb_correction_tets!(tets, dir, tetsign, verts, i, j, k, uf, vf
         e = project_pyr(x[i], ym[j], zm[k], i, j, k, uf, vf, wf, dt, param, mesh)
         c = tetsign > 0.0 ? (5,7,3,1) : (8,6,2,4)
     elseif dir == 2
-        new_tets = add_cb_correction_tets_y(new_tets,verts,i,j  ,k,param); ntets += 2
-    elseif dir == 3
-        new_tets = add_cb_correction_tets_z(new_tets,verts,i,j,k  ,param); ntets += 2
+        e = project_pyr(xm[i], y[j], zm[k], i, j, k, uf, vf, wf, dt, param, mesh)
+        c = (2,6,5,1)
+    else
+        e = project_pyr(xm[i], ym[j], z[k], i, j, k, uf, vf, wf, dt, param, mesh)
+        c = (2,1,3,4)
     end
-
-    return new_tets
+    a, b, cc, d = col(verts, c[1]), col(verts, c[2]), col(verts, c[3]), col(verts, c[4])
+    write_tet!(tets, n0+1, a, b,  d, e)
+    write_tet!(tets, n0+2, b, cc, d, e)
+    return n0 + 2
 end
 
 """
