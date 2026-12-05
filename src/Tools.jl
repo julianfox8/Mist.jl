@@ -503,28 +503,32 @@ function project!(pt,i,j,k,uf,vf,wf,dt,param,mesh;t=nothing,proj=nothing)
         projection_method = proj
     end
 
+    p = SVector(pt[1], pt[2], pt[3]) 
+
     # Perform point displacement interpolation
     if projection_method == "RK4"
-        v1=get_velocity_face(pt         ,i,j,k,uf,vf,wf,mesh)#;method = interpolation_method)
-        v2=get_velocity_face(pt-0.5dt*v1,i,j,k,uf,vf,wf,mesh)#;method = interpolation_method)
-        v3=get_velocity_face(pt-0.5dt*v2,i,j,k,uf,vf,wf,mesh)#;method = interpolation_method)
-        v4=get_velocity_face(pt-   dt*v3,i,j,k,uf,vf,wf,mesh)#;method = interpolation_method)
-        pt[:]+=(-dt)/6.0*(v1+2.0*v2+2.0*v3+v4)
+        v1=get_velocity_face(p         ,i,j,k,uf,vf,wf,mesh)#;method = interpolation_method)
+        v2=get_velocity_face(p-0.5dt*v1,i,j,k,uf,vf,wf,mesh)#;method = interpolation_method)
+        v3=get_velocity_face(p-0.5dt*v2,i,j,k,uf,vf,wf,mesh)#;method = interpolation_method)
+        v4=get_velocity_face(p-   dt*v3,i,j,k,uf,vf,wf,mesh)#;method = interpolation_method)
+        p  = p + (-dt)/6.0*(v1+2.0*v2+2.0*v3+v4)
     elseif projection_method == "Euler"
-        v1=get_velocity_face(pt         ,i,j,k,uf,vf,wf,mesh)#;method = interpolation_method)
-        pt[:]+=(-dt)*v1
+        v1=get_velocity_face(p         ,i,j,k,uf,vf,wf,mesh)#;method = interpolation_method)
+        p  = p + (-dt)*v1
     elseif projection_method == "Midpoint"
-        v1=get_velocity_face(pt         ,i,j,k,uf,vf,wf,mesh)#;method = interpolation_method)
-        v2=get_velocity_face(pt-0.5*dt*v1,i,j,k,uf,vf,wf,mesh)#;method = interpolation_method)
-        pt[:]+=(-dt)*(v2)
+        v1=get_velocity_face(p         ,i,j,k,uf,vf,wf,mesh)#;method = interpolation_method)
+        v2=get_velocity_face(p-0.5*dt*v1,i,j,k,uf,vf,wf,mesh)#;method = interpolation_method)
+        p  = p + (-dt)*(v2)
     elseif projection_method == "Heun"
-        v1=get_velocity_face(pt         ,i,j,k,uf,vf,wf,mesh)#;method = interpolation_method)
-        v2=get_velocity_face(pt-dt*v1,i,j,k,uf,vf,wf,mesh)#;method = interpolation_method)
-        pt[:]+=(-dt)*0.5*(v1+v2)
+        v1=get_velocity_face(p         ,i,j,k,uf,vf,wf,mesh)#;method = interpolation_method)
+        v2=get_velocity_face(p-dt*v1,i,j,k,uf,vf,wf,mesh)#;method = interpolation_method)
+        p  = p + (-dt)*0.5*(v1+v2)
      else
         error("Unknown projection_method in project!")
     end
 
+    pt[1], pt[2], pt[3] = p    
+    
     return nothing 
 end
 
@@ -609,16 +613,11 @@ end
 Interpolate velocities defined on faces to location of pt 
 """
 function get_velocity_face(pt,i,j,k,uf,vf,wf,mesh;method="trilinear")
-    if method == "trilinear"
-        u_pt = get_velocity_uface(pt,i,j,k,uf,mesh)
-        v_pt = get_velocity_vface(pt,i,j,k,vf,mesh)
-        w_pt = get_velocity_wface(pt,i,j,k,wf,mesh)
-    elseif method == "least_squares"
-        u_pt = get_velocity_uface_WLS!(pt,i,j,k,vf,mesh)
-        v_pt = get_velocity_vface_WLS!(pt,i,j,k,vf,mesh)
-        w_pt = get_velocity_wface_WLS!(pt,i,j,k,vf,mesh;)
-    end
-    return [u_pt,v_pt,w_pt]
+
+    u_pt = get_velocity_uface(pt,i,j,k,uf,mesh)
+    v_pt = get_velocity_vface(pt,i,j,k,vf,mesh)
+    w_pt = get_velocity_wface(pt,i,j,k,wf,mesh)
+    return SVector(u_pt,v_pt,w_pt)
 end
 
 """ 
