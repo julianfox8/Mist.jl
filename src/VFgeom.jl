@@ -193,24 +193,24 @@ function cell2verts!(verts,i,j,k,param,mesh)
     # Determine verts for odd or even cell
     if oddEvenCell(i,j,k,param)
         tetsign = +1.0
-        verts[:,1] = [x[i  ], y[j  ], z[k  ]]
-        verts[:,2] = [x[i+1], y[j  ], z[k  ]]
-        verts[:,3] = [x[i  ], y[j+1], z[k  ]]
-        verts[:,4] = [x[i+1], y[j+1], z[k  ]]
-        verts[:,5] = [x[i  ], y[j  ], z[k+1]]
-        verts[:,6] = [x[i+1], y[j  ], z[k+1]]
-        verts[:,7] = [x[i  ], y[j+1], z[k+1]]
-        verts[:,8] = [x[i+1], y[j+1], z[k+1]]
+        verts[:,1] .= (x[i  ], y[j  ], z[k  ])
+        verts[:,2] .= (x[i+1], y[j  ], z[k  ])
+        verts[:,3] .= (x[i  ], y[j+1], z[k  ])
+        verts[:,4] .= (x[i+1], y[j+1], z[k  ])
+        verts[:,5] .= (x[i  ], y[j  ], z[k+1])
+        verts[:,6] .= (x[i+1], y[j  ], z[k+1])
+        verts[:,7] .= (x[i  ], y[j+1], z[k+1])
+        verts[:,8] .= (x[i+1], y[j+1], z[k+1])
     else
         tetsign = -1.0
-        verts[:,1] = [x[i+1], y[j  ], z[k  ]]  
-        verts[:,2] = [x[i  ], y[j  ], z[k  ]]  
-        verts[:,3] = [x[i+1], y[j+1], z[k  ]]  
-        verts[:,4] = [x[i  ], y[j+1], z[k  ]]  
-        verts[:,5] = [x[i+1], y[j  ], z[k+1]] 
-        verts[:,6] = [x[i  ], y[j  ], z[k+1]]
-        verts[:,7] = [x[i+1], y[j+1], z[k+1]]
-        verts[:,8] = [x[i  ], y[j+1], z[k+1]]
+        verts[:,1] .= (x[i+1], y[j  ], z[k  ])  
+        verts[:,2] .= (x[i  ], y[j  ], z[k  ])  
+        verts[:,3] .= (x[i+1], y[j+1], z[k  ])  
+        verts[:,4] .= (x[i  ], y[j+1], z[k  ])  
+        verts[:,5] .= (x[i+1], y[j  ], z[k+1]) 
+        verts[:,6] .= (x[i  ], y[j  ], z[k+1])
+        verts[:,7] .= (x[i+1], y[j+1], z[k+1])
+        verts[:,8] .= (x[i  ], y[j+1], z[k+1])
     end
     return tetsign
 end  
@@ -433,68 +433,68 @@ function SLfluxVol(dir,i,j,k,verts,tets,uf,vf,wf,dt,param,mesh)
     if dir == 1 # x
         if oddEvenCell(i,j,k,param)
             tetsign = +1.0
-            verts[:,1] = [x[i  ], y[j  ], z[k  ]]; project!(@view(verts[:,1]),i,j,k,uf,vf,wf,dt,param,mesh)
-            verts[:,2] = [x[i  ], y[j  ], z[k  ]];
-            verts[:,3] = [x[i  ], y[j+1], z[k  ]]; project!(@view(verts[:,3]),i,j,k,uf,vf,wf,dt,param,mesh)
-            verts[:,4] = [x[i  ], y[j+1], z[k  ]];
-            verts[:,5] = [x[i  ], y[j  ], z[k+1]]; project!(@view(verts[:,5]),i,j,k,uf,vf,wf,dt,param,mesh)
-            verts[:,6] = [x[i  ], y[j  ], z[k+1]];
-            verts[:,7] = [x[i  ], y[j+1], z[k+1]]; project!(@view(verts[:,7]),i,j,k,uf,vf,wf,dt,param,mesh)
-            verts[:,8] = [x[i  ], y[j+1], z[k+1]];
+            verts[:,1] .= (x[i  ], y[j  ], z[k  ]); project!(@view(verts[:,1]),i,j,k,uf,vf,wf,dt,param,mesh)
+            verts[:,2] .= (x[i  ], y[j  ], z[k  ]);
+            verts[:,3] .= (x[i  ], y[j+1], z[k  ]); project!(@view(verts[:,3]),i,j,k,uf,vf,wf,dt,param,mesh)
+            verts[:,4] .= (x[i  ], y[j+1], z[k  ]);
+            verts[:,5] .= (x[i  ], y[j  ], z[k+1]); project!(@view(verts[:,5]),i,j,k,uf,vf,wf,dt,param,mesh)
+            verts[:,6] .= (x[i  ], y[j  ], z[k+1]);
+            verts[:,7] .= (x[i  ], y[j+1], z[k+1]); project!(@view(verts[:,7]),i,j,k,uf,vf,wf,dt,param,mesh)
+            verts[:,8] .= (x[i  ], y[j+1], z[k+1]);
         else
             tetsign = -1.0
-            verts[:,1] = [x[i  ], y[j  ], z[k  ]];
-            verts[:,2] = [x[i  ], y[j  ], z[k  ]]; project!(@view(verts[:,2]),i,j,k,uf,vf,wf,dt,param,mesh)
-            verts[:,3] = [x[i  ], y[j+1], z[k  ]];
-            verts[:,4] = [x[i  ], y[j+1], z[k  ]]; project!(@view(verts[:,4]),i,j,k,uf,vf,wf,dt,param,mesh)
-            verts[:,5] = [x[i  ], y[j  ], z[k+1]];
-            verts[:,6] = [x[i  ], y[j  ], z[k+1]]; project!(@view(verts[:,6]),i,j,k,uf,vf,wf,dt,param,mesh)
-            verts[:,7] = [x[i  ], y[j+1], z[k+1]];
-            verts[:,8] = [x[i  ], y[j+1], z[k+1]]; project!(@view(verts[:,8]),i,j,k,uf,vf,wf,dt,param,mesh)
+            verts[:,1] .= (x[i  ], y[j  ], z[k  ]);
+            verts[:,2] .= (x[i  ], y[j  ], z[k  ]); project!(@view(verts[:,2]),i,j,k,uf,vf,wf,dt,param,mesh)
+            verts[:,3] .= (x[i  ], y[j+1], z[k  ]);
+            verts[:,4] .= (x[i  ], y[j+1], z[k  ]); project!(@view(verts[:,4]),i,j,k,uf,vf,wf,dt,param,mesh)
+            verts[:,5] .= (x[i  ], y[j  ], z[k+1]);
+            verts[:,6] .= (x[i  ], y[j  ], z[k+1]); project!(@view(verts[:,6]),i,j,k,uf,vf,wf,dt,param,mesh)
+            verts[:,7] .= (x[i  ], y[j+1], z[k+1]);
+            verts[:,8] .= (x[i  ], y[j+1], z[k+1]); project!(@view(verts[:,8]),i,j,k,uf,vf,wf,dt,param,mesh)
         end
     elseif dir == 2 # y
         if oddEvenCell(i,j,k,param)
             tetsign = +1.0
-            verts[:,1] = [x[i  ], y[j  ], z[k  ]]; project!(@view(verts[:,1]),i,j,k,uf,vf,wf,dt,param,mesh)
-            verts[:,2] = [x[i+1], y[j  ], z[k  ]]; project!(@view(verts[:,2]),i,j,k,uf,vf,wf,dt,param,mesh)
-            verts[:,3] = [x[i  ], y[j  ], z[k  ]]; 
-            verts[:,4] = [x[i+1], y[j  ], z[k  ]];
-            verts[:,5] = [x[i  ], y[j  ], z[k+1]]; project!(@view(verts[:,5]),i,j,k,uf,vf,wf,dt,param,mesh)
-            verts[:,6] = [x[i+1], y[j  ], z[k+1]]; project!(@view(verts[:,6]),i,j,k,uf,vf,wf,dt,param,mesh)
-            verts[:,7] = [x[i  ], y[j  ], z[k+1]]; 
-            verts[:,8] = [x[i+1], y[j  ], z[k+1]];
+            verts[:,1] .= (x[i  ], y[j  ], z[k  ]); project!(@view(verts[:,1]),i,j,k,uf,vf,wf,dt,param,mesh)
+            verts[:,2] .= (x[i+1], y[j  ], z[k  ]); project!(@view(verts[:,2]),i,j,k,uf,vf,wf,dt,param,mesh)
+            verts[:,3] .= (x[i  ], y[j  ], z[k  ]); 
+            verts[:,4] .= (x[i+1], y[j  ], z[k  ]);
+            verts[:,5] .= (x[i  ], y[j  ], z[k+1]); project!(@view(verts[:,5]),i,j,k,uf,vf,wf,dt,param,mesh)
+            verts[:,6] .= (x[i+1], y[j  ], z[k+1]); project!(@view(verts[:,6]),i,j,k,uf,vf,wf,dt,param,mesh)
+            verts[:,7] .= (x[i  ], y[j  ], z[k+1]); 
+            verts[:,8] .= (x[i+1], y[j  ], z[k+1]);
         else
             tetsign = -1.0
-            verts[:,1] = [x[i+1], y[j  ], z[k  ]]; project!(@view(verts[:,1]),i,j,k,uf,vf,wf,dt,param,mesh)
-            verts[:,2] = [x[i  ], y[j  ], z[k  ]]; project!(@view(verts[:,2]),i,j,k,uf,vf,wf,dt,param,mesh)
-            verts[:,3] = [x[i+1], y[j  ], z[k  ]]; 
-            verts[:,4] = [x[i  ], y[j  ], z[k  ]];
-            verts[:,5] = [x[i+1], y[j  ], z[k+1]]; project!(@view(verts[:,5]),i,j,k,uf,vf,wf,dt,param,mesh)
-            verts[:,6] = [x[i  ], y[j  ], z[k+1]]; project!(@view(verts[:,6]),i,j,k,uf,vf,wf,dt,param,mesh)
-            verts[:,7] = [x[i+1], y[j  ], z[k+1]]; 
-            verts[:,8] = [x[i  ], y[j  ], z[k+1]];
+            verts[:,1] .= (x[i+1], y[j  ], z[k  ]); project!(@view(verts[:,1]),i,j,k,uf,vf,wf,dt,param,mesh)
+            verts[:,2] .= (x[i  ], y[j  ], z[k  ]); project!(@view(verts[:,2]),i,j,k,uf,vf,wf,dt,param,mesh)
+            verts[:,3] .= (x[i+1], y[j  ], z[k  ]); 
+            verts[:,4] .= (x[i  ], y[j  ], z[k  ]);
+            verts[:,5] .= (x[i+1], y[j  ], z[k+1]); project!(@view(verts[:,5]),i,j,k,uf,vf,wf,dt,param,mesh)
+            verts[:,6] .= (x[i  ], y[j  ], z[k+1]); project!(@view(verts[:,6]),i,j,k,uf,vf,wf,dt,param,mesh)
+            verts[:,7] .= (x[i+1], y[j  ], z[k+1]); 
+            verts[:,8] .= (x[i  ], y[j  ], z[k+1]);
         end
     elseif dir == 3 # z
         if oddEvenCell(i,j,k,param)
             tetsign = +1.0
-            verts[:,1] = [x[i  ], y[j  ], z[k  ]]; project!(@view(verts[:,1]),i,j,k,uf,vf,wf,dt,param,mesh)
-            verts[:,2] = [x[i+1], y[j  ], z[k  ]]; project!(@view(verts[:,2]),i,j,k,uf,vf,wf,dt,param,mesh)
-            verts[:,3] = [x[i  ], y[j+1], z[k  ]]; project!(@view(verts[:,3]),i,j,k,uf,vf,wf,dt,param,mesh)
-            verts[:,4] = [x[i+1], y[j+1], z[k  ]]; project!(@view(verts[:,4]),i,j,k,uf,vf,wf,dt,param,mesh)
-            verts[:,5] = [x[i  ], y[j  ], z[k  ]]; 
-            verts[:,6] = [x[i+1], y[j  ], z[k  ]]; 
-            verts[:,7] = [x[i  ], y[j+1], z[k  ]]; 
-            verts[:,8] = [x[i+1], y[j+1], z[k  ]];
+            verts[:,1] .= (x[i  ], y[j  ], z[k  ]); project!(@view(verts[:,1]),i,j,k,uf,vf,wf,dt,param,mesh)
+            verts[:,2] .= (x[i+1], y[j  ], z[k  ]); project!(@view(verts[:,2]),i,j,k,uf,vf,wf,dt,param,mesh)
+            verts[:,3] .= (x[i  ], y[j+1], z[k  ]); project!(@view(verts[:,3]),i,j,k,uf,vf,wf,dt,param,mesh)
+            verts[:,4] .= (x[i+1], y[j+1], z[k  ]); project!(@view(verts[:,4]),i,j,k,uf,vf,wf,dt,param,mesh)
+            verts[:,5] .= (x[i  ], y[j  ], z[k  ]); 
+            verts[:,6] .= (x[i+1], y[j  ], z[k  ]); 
+            verts[:,7] .= (x[i  ], y[j+1], z[k  ]); 
+            verts[:,8] .= (x[i+1], y[j+1], z[k  ]);
         else
             tetsign = -1.0
-            verts[:,1] = [x[i+1], y[j  ], z[k  ]]; project!(@view(verts[:,1]),i,j,k,uf,vf,wf,dt,param,mesh)
-            verts[:,2] = [x[i  ], y[j  ], z[k  ]]; project!(@view(verts[:,2]),i,j,k,uf,vf,wf,dt,param,mesh)
-            verts[:,3] = [x[i+1], y[j+1], z[k  ]]; project!(@view(verts[:,3]),i,j,k,uf,vf,wf,dt,param,mesh)
-            verts[:,4] = [x[i  ], y[j+1], z[k  ]]; project!(@view(verts[:,4]),i,j,k,uf,vf,wf,dt,param,mesh)
-            verts[:,5] = [x[i+1], y[j  ], z[k  ]]; 
-            verts[:,6] = [x[i  ], y[j  ], z[k  ]]; 
-            verts[:,7] = [x[i+1], y[j+1], z[k  ]]; 
-            verts[:,8] = [x[i  ], y[j+1], z[k  ]];
+            verts[:,1] .= (x[i+1], y[j  ], z[k  ]); project!(@view(verts[:,1]),i,j,k,uf,vf,wf,dt,param,mesh)
+            verts[:,2] .= (x[i  ], y[j  ], z[k  ]); project!(@view(verts[:,2]),i,j,k,uf,vf,wf,dt,param,mesh)
+            verts[:,3] .= (x[i+1], y[j+1], z[k  ]); project!(@view(verts[:,3]),i,j,k,uf,vf,wf,dt,param,mesh)
+            verts[:,4] .= (x[i  ], y[j+1], z[k  ]); project!(@view(verts[:,4]),i,j,k,uf,vf,wf,dt,param,mesh)
+            verts[:,5] .= (x[i+1], y[j  ], z[k  ]); 
+            verts[:,6] .= (x[i  ], y[j  ], z[k  ]); 
+            verts[:,7] .= (x[i+1], y[j+1], z[k  ]); 
+            verts[:,8] .= (x[i  ], y[j+1], z[k  ]);
         end
     else
         error("Unknown direction in SLfluxVol")
