@@ -505,7 +505,7 @@ function SLfluxVol(dir,i,j,k,verts,tets,uf,vf,wf,dt,param,mesh)
 
     # Apply checkerboard corrections
     if pressure_scheme == "semi-lagrangian" && cb_corrections
-        tets = add_face_cb_correction_tets(dir,tetsign,verts,tets,i,j,k,uf,vf,wf,dt,param,mesh)
+        add_face_cb_correction_tets!(tets,dir,tetsign,verts,i,j,k,uf,vf,wf,dt,param,mesh)
     end
 
     # Compute flux volume 
@@ -670,182 +670,69 @@ function add_correction_tets(ntets,verts,tets, inds, i, j, k, uf, vf, wf, dt, pa
 end
 
 """
-Add checkerboard correction tets on to semi-Lagrangian cell
+Read column c of verts as an SVector (no allocation)
 """
-function add_cb_correction_tets(verts,tets, i, j, k, uf, vf, wf, dt, param, mesh;compute_inds = false,inds = nothing)
-    @unpack x,xm,y,ym,z,zm,dx,dy,dz = mesh
+@inline col(V, c) = SVector(V[1,c], V[2,c], V[3,c])
 
-    """ 
-    Add correction tets on faces 
-        - verts is a 3x8 work array 
-    """
-    function add_correction_tets_x(tets,verts,i,j,k,param)
-        # Project pyramidal point
-        pyr_point = [x[i],ym[j],zm[k]]
-        project!(pyr_point,i,j,k,uf,vf,wf,dt,param,mesh)
-        # Create array with 2 additional tets appended 
-        ntets = size(tets,3)
-        newtets = Array{eltype(tets)}(undef, 3, 4, ntets+2)
-        newtets[:,:,1:ntets] = tets
-        # Construct correction tets
-        if oddEvenCell(i,j,k,param)
-            newtets[:,:,ntets+1:ntets+2] = correction_tets_x(verts[:,5],verts[:,7],verts[:,3],verts[:,1],pyr_point)
-        else
-            newtets[:,:,ntets+1:ntets+2] = correction_tets_x(verts[:,8],verts[:,6],verts[:,2],verts[:,4],pyr_point)
-        end
-        return newtets
+"""
+Write one tet (4 points) into slot n of tets (no allocation)
+"""
+@inline function write_tet!(T, n, p1, p2, p3, p4)
+    @inbounds for d in 1:3
+        T[d,1,n] = p1[d]; T[d,2,n] = p2[d]; T[d,3,n] = p3[d]; T[d,4,n] = p4[d]
     end
-    function add_correction_tets_y(tets,verts,i,j,k,param,lo)
-        # Project pyramidal point
-        pyr_point = [xm[i],y[j],zm[k]]
-        project!(pyr_point,i,j,k,uf,vf,wf,dt,param,mesh)
-        # Create array with 2 additional tets appended 
-        ntets = size(tets,3)
-        newtets = Array{eltype(tets)}(undef, 3, 4, ntets+2)
-        newtets[:,:,1:ntets] = tets
-        # Construct correction tets
-        if lo
-           newtets[:,:,ntets+1:ntets+2] = correction_tets_y(verts[:,2],verts[:,6],verts[:,5],verts[:,1],pyr_point)
-        else
-            newtets[:,:,ntets+1:ntets+2] = correction_tets_y(verts[:,3],verts[:,7],verts[:,8],verts[:,4],pyr_point)
-        end
-        return newtets
-    end
-    function add_correction_tets_z(tets,verts,i,j,k,param,lo)
-        # Project pyramidal point
-        pyr_point = [xm[i],ym[j],z[k]]
-        project!(pyr_point,i,j,k,uf,vf,wf,dt,param,mesh)
-        # Create array with 2 additional tets appended 
-        ntets = size(tets,3)
-        newtets = Array{eltype(tets)}(undef, 3, 4, ntets+2)
-        newtets[:,:,1:ntets] = tets
-        # Construct correction tets
-        if lo
-            newtets[:,:,ntets+1:ntets+2] = correction_tets_z(verts[:,2],verts[:,1],verts[:,3],verts[:,4],pyr_point)
-        else
-            newtets[:,:,ntets+1:ntets+2] = correction_tets_z(verts[:,5],verts[:,6],verts[:,8],verts[:,7],pyr_point)
-        end
-        return newtets
-    end
-
-    function correction_tets_x(a,b,c,d,e)
-        tets = Array{eltype(tets)}(undef, 3, 4, 2)
-        tets[:,1,1]=a; tets[:,2,1]=b; tets[:,3,1]=d; tets[:,4,1]=e;
-        tets[:,1,2]=b; tets[:,2,2]=c; tets[:,3,2]=d; tets[:,4,2]=e;
-        return tets
-    end
-    function correction_tets_y(a,b,c,d,e)
-        tets = Array{eltype(tets)}(undef, 3, 4, 2)
-        tets[:,1,1]=a; tets[:,2,1]=b; tets[:,3,1]=d; tets[:,4,1]=e;
-        tets[:,1,2]=b; tets[:,2,2]=c; tets[:,3,2]=d; tets[:,4,2]=e;
-        return tets
-    end
-    function correction_tets_z(a,b,c,d,e)
-        tets = Array{eltype(tets)}(undef, 3, 4, 2)
-        tets[:,1,1]=a; tets[:,2,1]=b; tets[:,3,1]=d; tets[:,4,1]=e;
-        tets[:,1,2]=b; tets[:,2,2]=c; tets[:,3,2]=d; tets[:,4,2]=e;
-        return tets
-    end
-
-    # Add 2 tets to correct flux on each face 
-    new_tets = tets[:,:,1:5]
-    new_tets = add_correction_tets_x(new_tets,verts,i  ,j,k,param); ntets += 2
-    new_tets = add_correction_tets_x(new_tets,verts,i+1,j,k,param); ntets += 2
-    new_tets = add_correction_tets_y(new_tets,verts,i,j  ,k,param,true); ntets += 2
-    new_tets = add_correction_tets_y(new_tets,verts,i,j+1,k,param,false); ntets += 2
-    new_tets = add_correction_tets_z(new_tets,verts,i,j,k  ,param,true); ntets += 2
-    new_tets = add_correction_tets_z(new_tets,verts,i,j,k+1,param,false); ntets += 2
-
-    if compute_inds
-        # Compute indices of new tets 
-        new_inds = Array{eltype(inds)}(undef, size(new_tets))
-        new_inds[:,:,1:5] = inds[:,:,1:5] # transfer original indices 
-        for n = 6:size(new_tets,3)
-            for v = 1:4
-                pt2index!(@view(new_inds[:,v,n]),@view(new_tets[:,v,n]),i,j,k,mesh)
-            end
-        end
-        return new_tets, new_inds, ntets
-    end
-
-    return new_tets
+    return nothing
 end
 
 """
-Add checkerboard correction tets on to semi-Lagrangian fluxes
+Project a pyramid point using a stack-allocated MVector
 """
-function add_face_cb_correction_tets(dir,tetsign,verts,tets, i, j, k, uf, vf, wf, dt, param, mesh)
-    @unpack x,xm,y,ym,z,zm,dx,dy,dz = mesh
+@inline function project_pyr(p1, p2, p3, i, j, k, uf, vf, wf, dt, param, mesh)
+    pm = MVector(p1, p2, p3)
+    project!(pm, i, j, k, uf, vf, wf, dt, param, mesh)
+    return SVector(pm)
+end
 
-    """ 
-    Add correction tets on faces 
-        - verts is a 3x8 work array 
-    """
-    function add_cb_correction_tets_x(tetsign,tets,verts,i,j,k,param)
-        # Project pyramidal point
-        pyr_point = [x[i],ym[j],zm[k]]
-        project!(pyr_point,i,j,k,uf,vf,wf,dt,param,mesh)
-        # Create array with 2 additional tets appended 
-        ntets = size(tets,3)
-        newtets = Array{eltype(tets)}(undef, 3, 4, ntets+2)
-        newtets[:,:,1:ntets] = tets
-        # Construct correction tets
-        if tetsign > 0.0
-            newtets[:,:,ntets+1:ntets+2] = correction_tets_x(verts[:,5],verts[:,7],verts[:,3],verts[:,1],pyr_point)
+"""
+Add checkerboard correction tets on to semi-Lagrangian cell (in place)
+    - tets must have room for n0 + 12 tets (3x4x24 work array is fine)
+    - tets[:,:,1:n0] must already hold the cell's base tets (from cell2tets!)
+    - returns the total number of tets (n0 + 12)
+"""
+function add_cb_correction_tets!(tets, verts, i, j, k, uf, vf, wf, dt, param, mesh; n0 = 5)
+    @unpack x, xm, y, ym, z, zm = mesh
+    n = n0
+    for (dir, ii, jj, kk) in ((1,i,j,k), (1,i+1,j,k),
+                              (2,i,j,k), (2,i,j+1,k),
+                              (3,i,j,k), (3,i,j,k+1))
+        if dir == 1
+            e = project_pyr(x[ii], ym[jj], zm[kk], ii, jj, kk, uf, vf, wf, dt, param, mesh)
+            c = oddEvenCell(ii, jj, kk, param) ? (5,7,3,1) : (8,6,2,4)
+        elseif dir == 2
+            e = project_pyr(xm[ii], y[jj], zm[kk], ii, jj, kk, uf, vf, wf, dt, param, mesh)
+            c = jj == j ? (2,6,5,1) : (3,7,8,4)          # lo : hi
         else
-            newtets[:,:,ntets+1:ntets+2] = correction_tets_x(verts[:,8],verts[:,6],verts[:,2],verts[:,4],pyr_point)
+            e = project_pyr(xm[ii], ym[jj], z[kk], ii, jj, kk, uf, vf, wf, dt, param, mesh)
+            c = kk == k ? (2,1,3,4) : (5,6,8,7)          # lo : hi
         end
-        return newtets
+        a, b, cc, d = col(verts, c[1]), col(verts, c[2]), col(verts, c[3]), col(verts, c[4])
+        write_tet!(tets, n+1, a, b,  d, e)               # (a,b,d,e)
+        write_tet!(tets, n+2, b, cc, d, e)               # (b,c,d,e)
+        n += 2
     end
-    function add_cb_correction_tets_y(tets,verts,i,j,k,param)
-        # Project pyramidal point
-        pyr_point = [xm[i],y[j],zm[k]]
-        project!(pyr_point,i,j,k,uf,vf,wf,dt,param,mesh)
-        # Create array with 2 additional tets appended 
-        ntets = size(tets,3)
-        newtets = Array{eltype(tets)}(undef, 3, 4, ntets+2)
-        newtets[:,:,1:ntets] = tets
-        # Construct correction tets
-        newtets[:,:,ntets+1:ntets+2] = correction_tets_y(verts[:,2],verts[:,6],verts[:,5],verts[:,1],pyr_point)
+    return n
+end
 
-        return newtets
-    end
-    function add_cb_correction_tets_z(tets,verts,i,j,k,param)
-        # Project pyramidal point
-        pyr_point = [xm[i],ym[j],z[k]]
-        project!(pyr_point,i,j,k,uf,vf,wf,dt,param,mesh)
-        # Create array with 2 additional tets appended 
-        ntets = size(tets,3)
-        newtets = Array{eltype(tets)}(undef, 3, 4, ntets+2)
-        newtets[:,:,1:ntets] = tets
-        # Construct correction tets
-        newtets[:,:,ntets+1:ntets+2] = correction_tets_z(verts[:,2],verts[:,1],verts[:,3],verts[:,4],pyr_point)
-        return newtets
-    end
-
-    function correction_tets_x(a,b,c,d,e)
-        tets = Array{eltype(tets)}(undef, 3, 4, 2)
-        tets[:,1,1]=a; tets[:,2,1]=b; tets[:,3,1]=d; tets[:,4,1]=e;
-        tets[:,1,2]=b; tets[:,2,2]=c; tets[:,3,2]=d; tets[:,4,2]=e;
-        return tets
-    end
-    function correction_tets_y(a,b,c,d,e)
-        tets = Array{eltype(tets)}(undef, 3, 4, 2)
-        tets[:,1,1]=a; tets[:,2,1]=b; tets[:,3,1]=d; tets[:,4,1]=e;
-        tets[:,1,2]=b; tets[:,2,2]=c; tets[:,3,2]=d; tets[:,4,2]=e;
-        return tets
-    end
-    function correction_tets_z(a,b,c,d,e)
-        tets = Array{eltype(tets)}(undef, 3, 4, 2)
-        tets[:,1,1]=a; tets[:,2,1]=b; tets[:,3,1]=d; tets[:,4,1]=e;
-        tets[:,1,2]=b; tets[:,2,2]=c; tets[:,3,2]=d; tets[:,4,2]=e;
-        return tets
-    end
-
-    # Add 2 tets to correct flux on each face 
-    new_tets = tets[:,:,1:5]
+"""
+Add checkerboard correction tets on to a semi-Lagrangian face flux volume (in place)
+    - tets[:,:,1:n0] must already hold the flux volume's base tets
+    - returns the total number of tets (n0 + 2)
+"""
+function add_face_cb_correction_tets!(tets, dir, tetsign, verts, i, j, k, uf, vf, wf, dt, param, mesh; n0 = 5)
+    @unpack x, xm, y, ym, z, zm = mesh
     if dir == 1
-        new_tets = add_cb_correction_tets_x(tetsign,new_tets,verts,i  ,j,k,param); ntets += 2
+        e = project_pyr(x[i], ym[j], zm[k], i, j, k, uf, vf, wf, dt, param, mesh)
+        c = tetsign > 0.0 ? (5,7,3,1) : (8,6,2,4)
     elseif dir == 2
         new_tets = add_cb_correction_tets_y(new_tets,verts,i,j  ,k,param); ntets += 2
     elseif dir == 3
