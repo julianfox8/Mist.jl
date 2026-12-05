@@ -866,9 +866,6 @@ function tet_vol(verts)
         ( a(1) * (b(2) * c(3) - c(2) * b(3))
         - a(2) * (b(1) * c(3) - c(1) * b(3))
         + a(3) * (b(1) * c(2) - c(1) * b(2)))
-    if tet_vol == isnan
-        error("tet_vol is nan")
-    end
     return tet_vol
 end
 
