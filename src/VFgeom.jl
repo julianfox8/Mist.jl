@@ -874,8 +874,8 @@ end
 
 function tets_vol(tets)
     vol= 0.0
-    for n=1:size(tets,3)        
-        vol += tet_vol(tets[:,:,n])
+    for n in axes(tets,3)        
+        vol += tet_vol(@view(tets[:,:,n]))
     end
     return vol
 end
