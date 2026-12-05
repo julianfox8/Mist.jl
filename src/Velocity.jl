@@ -97,7 +97,7 @@ function divg_cell(i,j,k,uf,vf,wf,band,dt,verts,tets,param,mesh;pmesh=nothing)
         tetsign = cell2tets!(verts,tets,i,j,k,param,mesh;project_verts=true,uf=uf,vf=vf,wf=wf,dt=dt,pmesh=pmesh)
         #! add checkerboard correction tets
         if cb_corrections
-            tets = add_cb_correction_tets(verts,tets,i,j,k,uf,vf,wf,dt,param,mesh)
+            add_cb_correction_tets!(tets,verts,i,j,k,uf,vf,wf,dt,param,mesh)
         end
         v2 = dx*dy*dz
         v1 = tetsign * tets_vol(tets)
