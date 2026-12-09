@@ -2,7 +2,7 @@ using JSON
 
 
 # Solve Poisson equation: δP form
-function pressure_solver!(P,uf,vf,wf,dt,band,VF,param,mg_mesh,par_env,denx,deny,denz,tmp1,tmp2,tmp3,tmp4,tmp5,tmp6,tmp7,tmp8,gradx,grady,gradz,verts,tets,mg_arrays,BC!;pmesh=nothing)
+function pressure_solver!(P,uf,vf,wf,dt,band,VF,param,mg_mesh,par_env,denx,deny,denz,tmp1,tmp2,tmp3,tmp4,tmp5,tmp6,tmp7,tmp8,gradx,grady,gradz,verts,tets,mg_arrays,Fhist,Phist,BC!;pmesh=nothing)
     @unpack pressure_scheme,mg_lvl = param
     @unpack dx,dy,dz,imin_,imax_,jmin_,jmax_,kmin_,kmax_,imino_,imaxo_,jmino_,jmaxo_,kmino_,kmaxo_ = mg_mesh.mesh_lvls[1]
     
@@ -23,14 +23,14 @@ function pressure_solver!(P,uf,vf,wf,dt,band,VF,param,mg_mesh,par_env,denx,deny,
         else
             RHS = nothing
         end
-        iter = poisson_solve!(P,RHS,uf,vf,wf,gradx,grady,gradz,band,dt,param,mg_mesh,par_env,denx,deny,denz,tmp1,tmp2,tmp3,tmp4,tmp5,tmp6,tmp7,tmp8,verts,tets,mg_arrays;pmesh=pmesh)
+        iter = poisson_solve!(P,RHS,uf,vf,wf,gradx,grady,gradz,band,dt,param,mg_mesh,par_env,denx,deny,denz,tmp1,tmp2,tmp3,tmp4,tmp5,tmp6,tmp7,tmp8,verts,tets,mg_arrays,Fhist,Phist;pmesh=pmesh)
     end
 
     return iter
 end
 
 # Poisson solver for Pressure.jl
-function poisson_solve!(P,RHS,uf,vf,wf,gradx,grady,gradz,band,dt,param,mg_mesh,par_env,denx,deny,denz,tmp1,tmp2,tmp3,tmp4,tmp5,tmp6,tmp7,tmp8,verts,tets,mg_arrays;pmesh=nothing)
+function poisson_solve!(P,RHS,uf,vf,wf,gradx,grady,gradz,band,dt,param,mg_mesh,par_env,denx,deny,denz,tmp1,tmp2,tmp3,tmp4,tmp5,tmp6,tmp7,tmp8,verts,tets,mg_arrays,Fhist,Phist;pmesh=nothing)
     @unpack mg_lvl,pressureSolver,pressurePrecond = param
 
 
@@ -53,14 +53,14 @@ function poisson_solve!(P,RHS,uf,vf,wf,gradx,grady,gradz,band,dt,param,mg_mesh,p
         iter = Secant_jacobian_hypre!(P,uf,vf,wf,gradx,grady,gradz,band,dt,denx,deny,denz,tmp1,tmp2,tmp3,tmp4,verts,tets,jacob,b_vec,x_vec,param,mg_mesh.mesh_lvls[1],par_env;pmesh=pmesh)
     elseif pressureSolver == "hypreSecantLS"
         iter = Secant_jacobian_hypre_linesearch!(P,uf,vf,wf,gradx,grady,gradz,band,dt,denx,deny,denz,tmp1,tmp2,tmp3,tmp4,tmp5,tmp6,tmp7,tmp8,verts,tets,param,mg_mesh.mesh_lvls[1],par_env,jacob,b_vec,x_vec)
-    elseif pressureSolver == "res_iteration_AA_con"
-        iter = res_iteration_AA_con(P,uf,vf,wf,gradx,grady,gradz,band,dt,denx,deny,denz,tmp1,tmp2,tmp3,tmp4,verts,tets,param,mg_mesh.mesh_lvls[1],par_env;pmesh=pmesh)
+    elseif pressureSolver == "anderson"
+        iter = res_iteration_AA_con(P,uf,vf,wf,gradx,grady,gradz,band,dt,denx,deny,denz,tmp1,tmp2,tmp3,Fhist,Phist,verts,tets,param,mg_mesh.mesh_lvls[1],par_env;pmesh=pmesh)
     elseif pressureSolver == "res_iteration_AA_uncon"
         iter = res_iteration_AA_uncon(P,uf,vf,wf,gradx,grady,gradz,band,dt,denx,deny,denz,tmp1,tmp2,tmp3,tmp4,verts,tets,param,mg_mesh.mesh_lvls[1],par_env;pmesh=pmesh)
     elseif pressureSolver == "nlsolve_AA"
         iter = nlsolve_pressure_solve!(P,uf,vf,wf,gradx,grady,gradz,band,dt,denx,deny,denz,tmp1,tmp2,tmp3,tmp4,verts,tets,param,mg_mesh.mesh_lvls[1],par_env;pmesh=pmesh)
     elseif pressureSolver == "res_iteration"
-        iter = res_iteration(P,uf,vf,wf,gradx,grady,gradz,band,dt,denx,deny,denz,tmp1,tmp2,tmp3,tmp4,verts,tets,param,mg_mesh.mesh_lvls[1],par_env;pmesh=pmesh)
+        iter = res_iteration(P,uf,vf,wf,gradx,grady,gradz,band,dt,denx,deny,denz,tmp1,tmp2,tmp3,verts,tets,param,mg_mesh.mesh_lvls[1],par_env;pmesh=pmesh)
     else
         error("Unknown pressure solver $pressureSolver")
     end
@@ -713,12 +713,12 @@ function jacob_single(jacob,LHS1,LHS2,uf,vf,wf,P,dt,gradx,grady,gradz,band,denx,
                     denz[i,j,k], denz[i,j,k+1])
         delta = scale*ρ_min
 
-        add_perturb!(P,delta,i,j,k,mesh,par_env)
+        add_perturb!(P,delta,i,j,k,mesh,param,par_env)
         A!(i,j,k,LHS1,uf,vf,wf,P,dt,gradx,grady,gradz,band,denx,deny,denz,verts_arr,tets_arr,param,mesh,par_env)
-        remove_perturb!(P,delta,i,j,k,mesh,par_env)
-        add_perturb!(P,-delta,i,j,k,mesh,par_env)
+        remove_perturb!(P,delta,i,j,k,mesh,param,par_env)
+        add_perturb!(P,-delta,i,j,k,mesh,param,par_env)
         A!(i,j,k,LHS2,uf,vf,wf,P,dt,gradx,grady,gradz,band,denx,deny,denz,verts_arr,tets_arr,param,mesh,par_env)
-        remove_perturb!(P,-delta,i,j,k,mesh,par_env)
+        remove_perturb!(P,-delta,i,j,k,mesh,param,par_env)
         jacob[i,j,k] = ((LHS1[i,j,k]
         - LHS2[i,j,k])
         /̂2delta)
@@ -939,9 +939,9 @@ function res_iteration(P, uf, vf, wf, gradx, grady, gradz, band, dt, denx, deny,
         end
 
 
-        # if p_iter % 200 == 0 && isroot
-            # println("residual at iter $p_iter = $res_norm")
-        # end
+        if p_iter % 1000 == 0 && isroot
+            println("residual at iter $p_iter = $res_norm")
+        end
         # if iter !== nothing && p_iter > (max_iter-1)
         #     println("residual at iter $iter = $(maximum(abs.(AP)))")
         # end
