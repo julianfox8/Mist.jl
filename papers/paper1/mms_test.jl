@@ -58,10 +58,11 @@ function test_psolve(Nx,Ny,scheme,solver,lvl;plt=false)
 
         pressure_scheme = scheme,
         pressureSolver = solver,
-        pressurePrecond = "multigrid",
-        smoother = "nl_gs",
-        coarse_sol = "nl_gs",
-        hypreSolver = "GMRES-AMG",
+        # pressurePrecond = "multigrid",
+        # smoother = "nl_gs",
+        # coarse_sol = "nl_gs",
+        # hypreSolver = "GMRES-AMG",
+        hypreSolver = "BiCGSTAB",
         mg_lvl = lvl,
         # projection_method = "RK4",
         projection_method = "Heun",
@@ -187,7 +188,7 @@ function test_psolve(Nx,Ny,scheme,solver,lvl;plt=false)
     mesh = mg_mesh.mesh_lvls[1]
 
     # Initialize arrays
-    P,u,v,w,VF,nx,ny,nz,D,band,us,vs,ws,uf,vf,wf,RHS,tmp2,exact_sol,tmp4,tmp5,tmp6,tmp7,tmp8,tmp9,tmplrg,Curve,sfx,sfy,sfz,denx,deny,denz,viscx,viscy,viscz,gradx,grady,gradz,divg,mask,tets,verts,inds,vInds,Fhist,Phist = NS.initArrays(mesh,param)
+    P,u,v,w,VF,nx,ny,nz,D,band,us,vs,ws,uf,vf,wf,RHS,tmp2,exact_sol,tmp4,tmp5,tmp6,tmp7,tmp8,tmp9,tmplrg,Curve,sfx,sfy,sfz,denx,deny,denz,viscx,viscy,viscz,gradx,grady,gradz,divg,mask,tets,verts,inds,vInds = NS.initArrays(mesh)
 
     @unpack x,y,z,dx,dy,dz,imino_,imaxo_,jmino_,jmaxo_,kmino_,kmaxo_,imin_,imax_,jmin_,jmax_,kmin_,kmax_ = mesh
     p_min,p_max = NS.prepare_indices(tmp5,par_env,mesh)
@@ -218,7 +219,7 @@ function test_psolve(Nx,Ny,scheme,solver,lvl;plt=false)
     nstep = 0
     iter = 0
 
-    @time iter = NS.pressure_solver!(P,uf,vf,wf,dt,band,VF,param,mg_mesh,par_env,denx,deny,denz,tmp9,tmp2,divg,tmp4,tmp5,tmp6,tmp7,tmp8,gradx,grady,gradz,verts,tets,mg_arrays,Fhist,Phist,BC!;face_BC! = face_BC!)
+    @time iter = NS.pressure_solver!(P,uf,vf,wf,dt,band,VF,param,mg_mesh,par_env,denx,deny,denz,tmp9,tmp2,divg,tmp4,tmp5,tmp6,tmp7,tmp8,gradx,grady,gradz,verts,tets,mg_arrays,BC!;)
 
     println("solver: $(param.pressureSolver) converged in $iter iterations")
     # Check solution error
@@ -358,7 +359,7 @@ end
 const MMS_VARIANTS = [
     (tag = "FD", scheme = "finite-difference", solver = "FC_hypre",             lvl = 1),
     (tag = "SL-J", scheme = "semi-lagrangian",   solver = "res_iteration", lvl = 1),
-    (tag = "SL-AA", scheme = "semi-lagrangian",   solver = "anderson", lvl = 1),
+    (tag = "SL-AA", scheme = "semi-lagrangian",   solver = "res_iteration_AA_con", lvl = 1),
 ]
 
 """
