@@ -23,7 +23,7 @@ function test_psolve(Nx,Ny,scheme,solver,lvl;plt=false)
         # Constants
         mu_liq=0.0,       # Dynamic viscosity of liquid (N/m)
         mu_gas = 0.0,   # Dynamic viscosity of gas (N/m)
-        rho_liq= 10000.0,     # Density of liquid (kg/m^3)
+        rho_liq= 1000.0,     # Density of liquid (kg/m^3)
         rho_gas = 1.0,  # Density of gas (kg/m^3)
         sigma = 0.0,    # Surface tension coefficient (N/m)
         grav_x = 0.0,   # Gravity  (m/s^2)
@@ -359,7 +359,7 @@ end
 const MMS_VARIANTS = [
     (tag = "FD", scheme = "finite-difference", solver = "FC_hypre",             lvl = 1),
     (tag = "SL-J", scheme = "semi-lagrangian",   solver = "res_iteration", lvl = 1),
-    (tag = "SL-AA", scheme = "semi-lagrangian",   solver = "res_iteration_AA_con", lvl = 1),
+    (tag = "SL-AA", scheme = "semi-lagrangian",   solver = "anderson", lvl = 1),
 ]
 
 """
