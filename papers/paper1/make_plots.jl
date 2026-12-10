@@ -46,6 +46,7 @@ const PROJ_ORDER = Dict(
 # Values are the Makie default palette entries these variants already receive.
 const VARIANT_COLOR = Dict(
     "FD"   => "#0072B2",
+    "SL"   => "#E69F00",
     "SL-J"   => "#E69F00",
     "SL-AA"   => "#009E73",
     "noFC" => "#009E73",
