@@ -68,8 +68,14 @@ The error plot for the MMS:
 plot_mms()
 ```
 
-
 - [Pressure MMS](mms.md)
+
+Additionally, the MMS test case is used to evaluate the convergence of the implemented nonlinear pressure solvers in comparison to the BiCGSTAB implementation from the HYPRE package.
+
+The convergence plot for various pressure solvers on MMS test case:
+```@example verif
+plot_mms_iter()
+```
 
 ### Pre-image error test case
 To test the differences between the pre-images constructed with the SL-SL and the SL-FV scheme, an exact pre-image is constructed and a error metric between numerical pre-image and the exact pre-image is used to quantify the difference in accuracy between the two schemes. 
