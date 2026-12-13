@@ -156,6 +156,7 @@ const FIGURES = Dict(
     "deformation" => () -> plot_advection("deformation"),
     "zalesak"     => () -> plot_advection("zalesak"),
     "mms"         => plot_mms,
+    "mms_iter"    => plot_mms_iter,
     "preimage"    => plot_preimage,
 )
 

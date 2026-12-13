@@ -816,7 +816,7 @@ function res_iteration_AA_con(P,uf,vf,wf,gradx,grady,gradz,band,dt,denx,deny,den
     #     #initialize PVTK for pressure
     #     pvd_pressure,dir  = pVTK_init(param,par_env)
     # end
-    ω = 4/5
+    ω = 2/3
     
 
     hist_idx = 0
