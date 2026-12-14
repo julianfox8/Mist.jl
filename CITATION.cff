@@ -11,5 +11,6 @@ title: "Mist.jl"
 version: 0.2.0
 type: software
 license: MIT
+doi: https://doi.org/10.5281/zenodo.25208837
 date-released: 2026-12-14
 url: "https://github.com/julianfox8/Mist.jl"
